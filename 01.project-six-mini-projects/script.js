@@ -1,36 +1,75 @@
-"use strict";
-
-//Tip Calculator LOGIC
-const billValue = document.querySelector(".bill");
-let totalBill = document.querySelector(".bill-total");
-const billPerPerson = document.querySelector(".per-person");
-const tipValue = document.querySelector(".selected");
+const bill = document.querySelector(".bill");
+const tipPercent = document.querySelectorAll(".tip-percent");
+const peopleNumber = document.querySelector("#people-number");
 const tipInside = document.querySelector(".tip-inside");
 const tipSum = document.querySelector(".tip-sum");
-const chooseBtn = document.querySelector(".tip-value");
+const billTotal = document.querySelector(".bill-total");
+const sumPerPerson = document.querySelector(".per-person");
+const resetBtn = document.querySelector('.reset-btn');
+const btnTwo = document.querySelector("#btn-two");
 
-//Add bill to Tip
-billValue.addEventListener("input", function () {
-  let billSum = Number(billValue.value);
-  totalBill.textContent = `${billSum.toFixed(2)} eur`;
-  billPerPerson.textContent = `${billSum.toFixed(2) / 1} eur`;
-});
+let newBill = 0;
+let newPeopleNumber = 1;
+let btnValue = Number(document.querySelector(".selected").value);
 
-// Select Button
+function calcTip() {
+  const tipAmount = newBill * (btnValue / 100);
+  const totalSum = newBill + tipAmount;
+  const personBill = totalSum / newPeopleNumber;
 
-//Select Logic
-tipValue.addEventListener("click", function () {
-  const containsSelectedClass = (tipInside.textContent = `${tipValue.value}%`);
-  let billSum = Number(billValue.value);
-  const tip = Number(tipValue.value);
-  const totalTip = billSum * (tip / 100);
-  tipSum.textContent = `${totalTip.toFixed(2)} eur`;
-  totalBill.textContent = `${(billSum + totalTip).toFixed(2)} eur`;
-  billPerPerson.textContent = `${(billSum + totalTip).toFixed(2) / 1} eur`;
+  tipSum.textContent = `${tipAmount.toFixed(2)} eur`;
+  billTotal.textContent = `${totalSum.toFixed(2)} eur`;
+  tipInside.textContent = `${tipAmount.toFixed(2)} eur`;
+  sumPerPerson.textContent = `${personBill.toFixed(2)} eur`;
+  
+}
 
-  if (containsSelectedClass) {
-    tipValue.classList.remove("selected");
-  } else {
-    tipValue.classList.add("selected");
+tipInside.textContent = `${Number(bill.value).toFixed(2)} eur`;
+
+bill.addEventListener("input", function () {
+  if (Number(bill.value) < 0) {
+    bill.value = "";
   }
+  newBill = Math.max(0, Number(bill.value))
+ 
+  calcTip();
 });
+
+peopleNumber.addEventListener("input", function () {
+  if (Number(peopleNumber.value) < 1 && peopleNumber.value !== "") {
+    peopleNumber.value = 1;
+  }
+  newPeopleNumber =  Math.max(1, Number(peopleNumber.value));
+  calcTip();
+});
+
+tipPercent.forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    tipPercent.forEach(function (removeSelected) {
+      removeSelected.classList.remove("selected");
+    });
+
+    btn.classList.add("selected");
+
+    btnValue = Number(btn.value);
+
+    calcTip();
+
+  });
+});
+
+resetBtn.addEventListener('click', function() {
+  bill.value = "";
+  peopleNumber.value = ""
+  newBill = 0;
+  newPeopleNumber = 1;
+  
+  tipPercent.forEach(function (removeSelected) {
+      removeSelected.classList.remove("selected");
+    });
+
+    btnValue = Number(btnTwo.value);
+    btnTwo.classList.add("selected");
+  
+    calcTip();
+})
